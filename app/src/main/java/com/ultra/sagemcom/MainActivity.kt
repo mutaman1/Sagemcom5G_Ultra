@@ -11,9 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -90,12 +88,8 @@ fun ProFloatingRouterUI() {
         AndroidView(factory = { webView }, modifier = Modifier.fillMaxSize().padding(bottom = if (expanded) 260.dp else 70.dp))
 
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Brush.verticalGradient(listOf(Color(0xEE070B14), Color.Transparent)))
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            modifier = Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xEE070B14), Color.Transparent))).padding(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(8.dp).clip(CircleShape).background(Color(0xFF00E676)))
@@ -108,7 +102,7 @@ fun ProFloatingRouterUI() {
                 IconButton(
                     onClick = {
                         webView.evaluateJavascript("document.querySelectorAll('button,a,span').forEach(e=>{if((e.innerText||'').toLowerCase().includes('reboot'))e.click();});", null)
-                        Toast.makeText(ctx, "جاري إعادة تشغيل الراوتر...", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(ctx, "جاري إعادة التشغيل...", Toast.LENGTH_SHORT).show()
                     },
                     modifier = Modifier.size(30.dp).clip(CircleShape).background(Color(0x33FF1744))
                 ) { Icon(Icons.Default.PowerSettingsNew, null, tint = Color(0xFFFF1744), modifier = Modifier.size(16.dp)) }
@@ -118,8 +112,7 @@ fun ProFloatingRouterUI() {
         Surface(
             modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
             shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-            color = Color(0xF20F172A),
-            border = BorderStroke(1.dp, Color(0x4400E5FF))
+            color = Color(0xF20F172A), border = BorderStroke(1.dp, Color(0x4400E5FF))
         ) {
             Column(Modifier.padding(14.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -132,7 +125,6 @@ fun ProFloatingRouterUI() {
                         Icon(if (expanded) Icons.Default.KeyboardArrowDown else Icons.Default.KeyboardArrowUp, null, tint = Color(0xFF00E5FF))
                     }
                 }
-
                 AnimatedVisibility(visible = expanded) {
                     Column(Modifier.padding(top = 12.dp)) {
                         when (activePanel) {
@@ -146,27 +138,15 @@ fun ProFloatingRouterUI() {
                                 Spacer(Modifier.height(12.dp))
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                                     Column {
-                                        Text("$speed Mbps  •  $ping ms", fontWeight = FontWeight.Black, fontSize = 18.sp, color = Color.White)
-                                        Text("سرعة التحميل والاستجابة الحية", fontSize = 11.sp, color = Color.Gray)
+                                        Text("$speed Mbps • $ping ms", fontWeight = FontWeight.Black, fontSize = 18.sp, color = Color.White)
+                                        Text("السرعة والاستجابة", fontSize = 11.sp, color = Color.Gray)
                                     }
                                     Button(
                                         onClick = {
                                             if (!testing) scope.launch {
                                                 testing = true
-                                                ping = withContext(Dispatchers.IO) {
-                                                    try { val s = System.currentTimeMillis(); if (InetAddress.getByName("8.8.8.8").isReachable(2000)) System.currentTimeMillis() - s else -1 } catch (_: Exception) { -1 }
-                                                }
-                                                speed = withContext(Dispatchers.IO) {
-                                                    try {
-                                                        val s = System.currentTimeMillis()
-                                                        val target = "https://cloudflare.com"
-                                                        val inp = URL(target).openConnection().getInputStream()
-                                                        val b = ByteArray(8192); var t = 0L; var r: Int
-                                                        while (inp.read(b).also { r = it } != -1) t += r
-                                                        inp.close()
-                                                        String.format("%.1f", ((t * 8) / 1_000_000.0) / ((System.currentTimeMillis() - s) / 1000.0)).toDouble()
-                                                    } catch (_: Exception) { 0.0 }
-                                                }
+                                                ping = withContext(Dispatchers.IO) { try { val s = System.currentTimeMillis(); if (InetAddress.getByName("8.8.8.8").isReachable(2000)) System.currentTimeMillis() - s else -1 } catch (_: Exception) { -1 } }
+                                                speed = withContext(Dispatchers.IO) { try { val s = System.currentTimeMillis(); val inp = URL("https://cloudflare.com").openConnection().getInputStream(); val b = ByteArray(8192); var t = 0L; var r: Int; while (inp.read(b).also { r = it } != -1) t += r; inp.close(); String.format("%.1f", ((t * 8) / 1_000_000.0) / ((System.currentTimeMillis() - s) / 1000.0)).toDouble() } catch (_: Exception) { 0.0 } }
                                                 testing = false
                                             }
                                         },
@@ -175,5 +155,12 @@ fun ProFloatingRouterUI() {
                                     ) { Text(if (testing) "جاري الفحص..." else "فحص السرعة", color = Color.Black, fontWeight = FontWeight.Bold) }
                                 }
                             }
-                            1 -> {
-                                val bands = listOf("B1", "B3", "B7", "B8", "B20", "B28", "B40", "B41", "N28", "N41", "N78")
+                            1 -> BandsPanel(webView)
+                            2 -> ToolsPanel(webView)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
