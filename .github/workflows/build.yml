@@ -15,7 +15,26 @@ jobs:
       - name: Setup Project Structure
         run: |
           mkdir -p app/src/main/java/com/ultra/sagemcom
-          echo 'rootProject.name = "SagemcomUltra"; include(":app")' > settings.gradle.kts
+          python3 -c '
+          settings = """pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "SagemcomUltra"
+          include(":app")
+          """
+          open("settings.gradle.kts", "w").write(settings)
+          '
           printf 'plugins {\n id("com.android.application") version "8.6.0" apply false\n id("org.jetbrains.kotlin.android") version "1.9.24" apply false\n}\n' > build.gradle.kts
           printf 'org.gradle.jvmargs=-Xmx2048m\nandroid.useAndroidX=true\n' > gradle.properties
           python3 -c '
