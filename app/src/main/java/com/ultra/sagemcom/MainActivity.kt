@@ -192,3 +192,80 @@ fun SignalSpeedScreen(rsrp: String, sinr: String, rsrq: String, pci: String, pin
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("$speed Mbps", fontSize = 22.sp, fontWeight = FontWeight.Black, color = NeonBlue)
                             Text("سرعة التحميل", fontSize = 12.sp, color = Color.Gray)
+                        }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("$ping ms", fontSize = 22.sp, fontWeight = FontWeight.Black, color = NeonGreen)
+                            Text("البنغ (Ping)", fontSize = 12.sp, color = Color.Gray)
+                        }
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Button(onClick = onTest, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = NeonBlue)) {
+                        Text("بدء قياس السرعة والبنغ", color = DarkBg, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun StatBox(label: String, valStr: String, col: Color, mod: Modifier) {
+    Card(modifier = mod, colors = CardDefaults.cardColors(containerColor = PanelBg), border = BorderStroke(1.dp, col.copy(0.3f))) {
+        Column(Modifier.padding(14.dp)) {
+            Text(label, color = col, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(valStr, color = Color.White, fontWeight = FontWeight.Black, fontSize = 18.sp)
+        }
+    }
+}
+
+@Composable
+fun BandsScreen(onApply: (List<String>) -> Unit) {
+    val bands = listOf("B1", "B3", "B5", "B7", "B8", "B20", "B28", "B38", "B40", "B41", "N28", "N41", "N78", "N79")
+    val selected = remember { mutableStateListOf("B3", "B20", "N78") }
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("اختر الترددات لدمجها وقفلها:", color = NeonBlue, fontWeight = FontWeight.Bold)
+        bands.chunked(4).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { b ->
+                    val on = selected.contains(b)
+                    Surface(
+                        modifier = Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(10.dp)).clickable { if (on) selected.remove(b) else selected.add(b) },
+                        color = if (on) NeonBlue.copy(0.2f) else PanelBg,
+                        border = BorderStroke(1.dp, if (on) NeonBlue else Color.DarkGray)
+                    ) { Box(contentAlignment = Alignment.Center) { Text(b, color = if (on) NeonBlue else Color.Gray, fontWeight = FontWeight.Bold) } }
+                }
+            }
+        }
+        Button(onClick = { onApply(selected.toList()) }, modifier = Modifier.fillMaxWidth().height(48.dp), colors = ButtonDefaults.buttonColors(containerColor = NeonBlue)) {
+            Text("تثبيت الترددات المختارة", color = DarkBg, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+fun ToolsScreen(onDns: (String, String) -> Unit, onBlock: (String) -> Unit) {
+    var d1 by remember { mutableStateOf("1.1.1.1") }
+    var d2 by remember { mutableStateOf("1.0.0.1") }
+    var mac by remember { mutableStateOf("") }
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Card(colors = CardDefaults.cardColors(containerColor = PanelBg)) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("تغيير DNS للألعاب والتصفح", color = NeonGreen, fontWeight = FontWeight.Bold)
+                OutlinedTextField(value = d1, onValueChange = { d1 = it }, label = { Text("Primary DNS") }, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(value = d2, onValueChange = { d2 = it }, label = { Text("Secondary DNS") }, modifier = Modifier.fillMaxWidth())
+                Button(onClick = { onDns(d1, d2) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = NeonGreen)) {
+                    Text("تطبيق DNS", color = DarkBg, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        Card(colors = CardDefaults.cardColors(containerColor = PanelBg)) {
+            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("حظر جهاز عبر MAC Address", color = NeonRed, fontWeight = FontWeight.Bold)
+                OutlinedTextField(value = mac, onValueChange = { mac = it }, placeholder = { Text("AA:BB:CC:11:22:33") }, modifier = Modifier.fillMaxWidth())
+                Button(onClick = { if (mac.isNotEmpty()) onBlock(mac) }, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = NeonRed)) {
+                    Text("حظر الجهاز الآن", color = Color.White, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
